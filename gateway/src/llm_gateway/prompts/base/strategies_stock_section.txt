@@ -1,0 +1,6 @@
+
+
+MANDATORY STARTING-MATERIAL CONSTRAINT
+You may ONLY use starting materials drawn from the sustainable stock set below. Every strategy you propose MUST trace the target back to building blocks that belong to one of the chemical classes listed here — no other starting materials, reagents-as-building-blocks, or purchased fragments are permitted. If a disconnection would require a starting material that does not fall within a class below, you MUST choose a different disconnection that does. Treat this as a hard constraint, not a preference. Each line is an available class with its member count and example names:
+
+{{STOCK_SUMMARY}}

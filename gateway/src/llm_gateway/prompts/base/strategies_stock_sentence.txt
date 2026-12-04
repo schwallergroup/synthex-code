@@ -1,0 +1,1 @@
+Every strategy MUST be realisable using ONLY starting materials from the mandatory stock set above — if you cannot, redesign the disconnection until you can. 

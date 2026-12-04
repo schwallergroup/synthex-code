@@ -1,0 +1,47 @@
+// ReactionJSON: the ops of one retro step.
+syntax = "proto3";
+package synthex;
+
+message ReactionJSON {
+  string version = 1;              // "v2", or "v1" for the original reactionjson
+  repeated Op ops = 2;
+  optional string raw_ops = 3;     // JSON as the model wrote it, when it does not fit Op; ops then empty
+}
+
+// Field order is the key order each op is written in; optional keeps presence.
+message Op {
+  oneof op {
+    BreakBond break_bond = 1;
+    AddBond add_bond = 2;
+    AddGroup add_group = 3;
+    SetExplicitH set_explicit_h = 4;
+    SetFormalCharge set_formal_charge = 5;
+    SetStereocenter set_stereocenter = 6;
+    SetBondStereo set_bond_stereo = 7;
+    // v1 only
+    ChangeBondOrder change_bond_order = 8;
+    ChangeAtom change_atom = 9;
+    RemoveGroup remove_group = 10;
+    InvertStereocenter invert_stereocenter = 11;
+    ClearStereocenter clear_stereocenter = 12;
+  }
+}
+
+message BreakBond { int32 map_a = 1; int32 map_b = 2; }
+message AddBond { int32 map_a = 1; int32 map_b = 2; optional int32 order = 3; }
+message AddGroup { int32 map_idx = 1; string fragment_smiles = 2; optional int32 order = 3; }
+message SetExplicitH { int32 map_idx = 1; int32 n = 2; }
+message SetFormalCharge { int32 map_idx = 1; int32 charge = 2; }
+message SetStereocenter { int32 map_idx = 1; optional string stereo = 2; }   // "R" | "S"; unset is written as null
+message SetBondStereo {
+  int32 map_a = 1;
+  int32 map_b = 2;
+  string stereo = 3;               // "E" | "Z"
+  optional int32 map_ref_a = 4;
+  optional int32 map_ref_b = 5;
+}
+message ChangeBondOrder { int32 map_a = 1; int32 map_b = 2; int32 delta = 3; }
+message ChangeAtom { int32 map_idx = 1; string symbol = 2; }
+message RemoveGroup { int32 map_idx = 1; int32 map_root_idx = 2; }
+message InvertStereocenter { int32 map_idx = 1; }
+message ClearStereocenter { int32 map_idx = 1; }

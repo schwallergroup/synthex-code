@@ -1,0 +1,16 @@
+// Strategy elaboration.
+//
+// Round 0 of the codegen loop under the code-ops policy: the planner's hint is
+// a broad reaction class, and this turns it into the prose description of the
+// precursor that the proposal step actually reads.
+syntax = "proto3";
+package synthex;
+
+message ElaborateStrategyRequest {
+  string product_smiles = 1;               // molecule.smiles
+  string reaction_prompt = 2;              // planner's next_forward_reaction for this expansion
+}
+
+message ElaborateStrategyResponse {
+  string strategy = 1;                     // reply text stripped, or the "API error during ..." string
+}

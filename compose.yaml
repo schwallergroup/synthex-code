@@ -1,0 +1,33 @@
+# synthex on one workstation: llm_gateway serves the models, tree_builder runs the pipeline.
+#
+#   scripts/compose_run.sh runs/demo/run.yml      # does all of the below
+#
+# By hand:
+#   source secrets/gemini.sh                 # and any other keys the config's backends need
+#   export CONFIG=runs/demo/config.yml HOST_UID=$(id -u) HOST_GID=$(id -g)
+#   docker compose run --rm tree-builder run runs/demo/run.yml
+#   docker compose down                      # stops the gateway afterwards
+#
+# CONFIG is the run's config file (the gateway reads its model blocks); the run.yml
+# must point services.llm_gateway at {transport: grpc, address: "llm-gateway:50051"}.
+# Logs (full LLM I/O and the status log) land in SYNTHEX_LOG_HOST on the host,
+# which compose_run.sh sets to /data/$USER/synthex_llm_logs when that exists.
+# API keys are passed through from the shell; unset ones stay unset.
+# Paths are relative to the repo, mounted at /work.
+services:
+  llm-gateway:
+    build: {context: ., dockerfile: docker/llm_gateway.Dockerfile}
+    image: synthex/llm_gateway
+    command: ["--config", "/work/${CONFIG:?set CONFIG to the run's config file}", "--workers", "${WORKERS:-16}"]
+    environment: [GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY]
+    volumes: [".:/work:ro"]
+
+  # Always run with --no-deps (scripts/compose_run.sh does): the gateway's command
+  # carries CONFIG, so letting compose resolve it as a dependency recreates a
+  # running gateway and kills other runs' calls in flight.
+  tree-builder:
+    build: {context: ., dockerfile: docker/tree_builder.Dockerfile}
+    image: synthex/tree_builder
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment: [SYNTHEX_LOG_DIR=/logs]
+    volumes: [".:/work", "${SYNTHEX_LOG_HOST:-./logs}:/logs"]

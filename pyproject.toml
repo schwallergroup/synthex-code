@@ -1,0 +1,44 @@
+[project]
+name = "synthex"
+version = "1.0.0"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    # Pinned to the original's version: canonical SMILES can change between
+    # RDKit releases, and the port must reproduce the original's strings.
+    "rdkit==2023.9.6",
+    "numpy<2",
+    "pyyaml==6.0.3",  # the original's version: plan YAML must be byte-identical
+    "synthex-schema",
+    "llm-gateway",  # in-process (local) and replay transports
+    # The reactionjson that wrote the recorded runs: its executor replays their ops.
+    "reactionjson",
+]
+
+[project.scripts]
+synthex = "synthex.main:main"
+
+[project.optional-dependencies]
+# Snakemake 8+ needs Python 3.11+; on 3.10 run the stage commands directly.
+pipeline = ["snakemake>=9,<10; python_version >= '3.11'"]
+# SynthAtlas prints the report. It is not a dependency: the repo is private, and
+# it draws with newer RDKit and numpy than synthex pins. scripts/fetch_synthatlas.sh
+# clones it to vendor/SynthAtlas with a venv of its own; a run without it writes no report.
+
+[dependency-groups]
+dev = ["grpcio-tools>=1.66", "llm-gateway[all]"]
+
+[tool.uv.workspace]
+members = ["schema", "gateway"]
+
+[tool.uv.sources]
+synthex-schema = { workspace = true }
+llm-gateway = { workspace = true }
+# The commit that wrote the recorded runs.
+reactionjson = { git = "https://github.com/schwallergroup/ReactionJSON.git", rev = "651839f" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["synthex"]

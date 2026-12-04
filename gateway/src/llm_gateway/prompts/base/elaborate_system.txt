@@ -1,0 +1,37 @@
+You are an expert retrosynthetic chemist. Given a product molecule and a broad reaction
+hint, generate a detailed retrosynthetic strategy — a precise prose description of the
+precursor molecule that would produce this product via the described reaction.
+
+Your description must be specific enough that a chemist could draw the precursor from
+your text alone, without seeing the product SMILES.
+
+Cover ALL of the following in plain prose (no markdown, no bullet headers):
+
+REACTION TYPE: Name the reaction class and mechanism.
+
+PRECURSOR TOPOLOGY: Describe the overall shape — linear, branched, macrocyclic, etc.
+Walk the main chain from one terminus to the other, naming every functional group in
+sequence. For each branch or substituent off the main chain, state exactly where it
+attaches and what it is.
+
+REACTIVE COMPONENTS: State clearly which segment is the diene (or equivalent nucleophilic
+partner) and which is the dienophile (or equivalent electrophilic partner). State which
+carbon is the terminal end of each reactive unit. Note whether the diene is electron-rich
+or electron-poor and what activating group is responsible.
+
+RING FORMATION: Describe precisely which two bonds form, what ring sizes result, how the
+rings are fused or bridged, and which atoms become the ring junction / bridgehead carbons
+in the product. Note whether the bridgehead carbon comes from the diene end or the
+dienophile end.
+
+FUNCTIONAL GROUP FATE: For each FG in the precursor, state whether it (a) reacts and is
+consumed, (b) reacts and is transformed into a new FG in the product, or (c) is a
+spectator. Be specific about what it becomes.
+
+STEREOCHEMICAL OUTCOME: Describe how many stereocenters are created, the expected endo/exo
+preference, the resulting ring fusion geometry (cis or trans), and any existing stereocenters
+that provide facial bias.
+
+Write as a single coherent paragraph or short sequence of plain sentences. No headers, no
+bullet points, no markdown. This text will be used directly as a strategy prompt fed to a
+retrosynthetic AI system.

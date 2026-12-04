@@ -1,0 +1,67 @@
+// The one RPC between tree_builder and llm_gateway.
+syntax = "proto3";
+package synthex;
+
+import "synthex_schema/editor.proto";
+import "synthex_schema/elaborate.proto";
+import "synthex_schema/fallback.proto";
+import "synthex_schema/planner.proto";
+import "synthex_schema/reaction.proto";
+import "synthex_schema/strategies.proto";
+import "synthex_schema/validator.proto";
+
+message TaskRequest {
+  string id = 1;                           // tree_builder's uuid, echoed back
+  optional string model = 2;               // overrides the gateway's task -> model map
+  optional string prompt_set = 3;          // guidance added to the base prompts; unset: base
+  oneof input {
+    PlanNextStepRequest plan_next_step = 10;
+    ReactionJSONRequest generate_ops = 11;
+    ReactionValidationRequest critique_reaction = 12;
+    StrategyFallbackRequest fallback_strategy = 13;
+    ValidateRouteRequest validate_route = 14;
+    EditRouteTurnRequest edit_route_turn = 15;
+    GenerateStrategiesRequest generate_strategies = 16;
+    ElaborateStrategyRequest elaborate_strategy = 17;
+  }
+}
+
+// What a call billed, as the provider counted it.
+message Usage {
+  int32 prompt = 1;                        // the whole input, cached part included
+  int32 cached = 2;                        // the cached portion of prompt
+  int32 completion = 3;                    // visible output tokens
+  int32 thoughts = 4;                      // billed thinking tokens; billed as output
+  int32 total = 5;
+  optional double cost_usd = 6;            // set where the provider prices the call (OpenRouter)
+}
+
+// One call to a model, as made: every attempt is recorded.
+message LlmCall {
+  string model = 1;
+  string system = 2;
+  string user = 3;
+  string output = 4;                       // raw reply: thoughts, text, function calls
+  double elapsed_s = 5;
+  Usage usage = 6;                         // zeroed when the provider returned no counts
+}
+
+message TaskResponse {
+  string id = 1;
+  string model = 2;
+  repeated LlmCall calls = 3;
+  oneof output {
+    PlanNextStepResponse plan_next_step = 10;
+    ReactionJSONResponse generate_ops = 11;
+    ReactionValidationResponse critique_reaction = 12;
+    StrategyFallbackResponse fallback_strategy = 13;
+    ValidateRouteResponse validate_route = 14;
+    EditRouteTurnResponse edit_route_turn = 15;
+    GenerateStrategiesResponse generate_strategies = 16;
+    ElaborateStrategyResponse elaborate_strategy = 17;
+  }
+}
+
+service Gateway {
+  rpc Run(TaskRequest) returns (TaskResponse);
+}

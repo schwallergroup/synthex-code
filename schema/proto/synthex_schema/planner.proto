@@ -1,0 +1,45 @@
+// Planner (PlanNextStep).
+syntax = "proto3";
+package synthex;
+
+// Always empty today (n_runs is 1); fields and to_string() are ported when something fills it.
+// A disconnection the planner asked for that the search could not take.
+// Empty in a paper-replication run, where it renders as [] exactly as today.
+message PlanningAttempt {
+  string disconnection = 1;      // the reaction it asked for
+  string refusal = 2;            // why the search refused the child it produced
+}
+
+message StockFlags { repeated bool in_stock = 1; }
+message IntList { repeated int32 values = 1; }
+
+message PlanNextStepRequest {
+  string target_smiles = 1;                      // root molecule's .smiles
+  string user_constraint = 2;                    // effective steer query; non-empty
+  repeated PlanningAttempt previous_attempts = 3;
+  repeated string previous_reactions = 4;        // smiles_tree(): unmapped, retro, cleaned
+  repeated string molecules = 5;                 // the frontier's .smiles, in frontier order
+  repeated string molecules_mapped = 6;          // .mapped_smiles, same order
+  optional StockFlags mol_solve_states = 7;      // set only with ignore_stock; unset -> no tags
+}
+
+message StrategicStep {
+  int32 step_number = 1;
+  optional string step_reaction = 2;
+  optional string step_description = 3;
+  optional string step_evaluation = 4;
+  optional double step_score = 5;
+}
+
+message PlanNextStepResponse {
+  bool stop = 1;                                 // stop signal; nothing below is set
+  optional string strategy_overview = 2;
+  repeated StrategicStep previous_steps = 3;
+  repeated StrategicStep next_steps = 4;
+  optional string next_retro_transformation = 5;
+  string next_forward_reaction = 6;              // non-empty
+  optional string next_step_rationale = 7;
+  optional int32 expandable_molecule_index = 8;  // always set on a non-stop reply
+  optional IntList reaction_atom_indices = 9;    // None vs [] kept apart
+  bool is_ring_break = 10;
+}

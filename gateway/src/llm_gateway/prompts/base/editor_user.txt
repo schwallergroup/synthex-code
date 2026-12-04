@@ -1,0 +1,15 @@
+# Target molecule (unmapped canonical SMILES)
+{{TARGET_SMILES}}
+
+# Strategy prompt
+{{STRATEGY_PROMPT}}
+
+# Validator feedback (this iteration)
+{{FEEDBACK}}
+
+# Current route rendering (frontier per step + reaction SMILES)
+```yaml
+{{RENDERED_PLAN_YAML}}
+```
+
+You are at iteration {{ITERATION}} of at most {{MAX_EDIT_ITERATIONS}}. Apply edits that address the validator-flagged problems above, then call `submit`.

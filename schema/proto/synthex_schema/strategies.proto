@@ -1,0 +1,16 @@
+// Strategy generation: N one-sentence strategies for a target, each the
+// steer query of one row in the targets CSV.
+syntax = "proto3";
+package synthex;
+
+message GenerateStrategiesRequest {
+  string smiles = 1;                       // canonical SMILES of the target
+  int32 n_strategies = 2;
+  optional string stock_summary = 3;       // the stock-class summary; unset -> no stock constraint
+  optional string starting_material = 4;   // strategies must use this compound
+  optional string human_guidance = 5;      // appended to the user message
+}
+
+message GenerateStrategiesResponse {
+  repeated string strategies = 1;          // as the model returned them, capped at n_strategies
+}

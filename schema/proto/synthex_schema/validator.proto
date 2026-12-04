@@ -1,0 +1,26 @@
+// Route validator (ValidateRoute).
+syntax = "proto3";
+package synthex;
+
+message ValidateRouteRequest {
+  string target_smiles = 1;                // the target as given
+  string user_constraint = 2;              // steer query or ""
+  string rendered_plan_yaml = 3;           // built by tree_builder
+}
+
+message StepFeedback {
+  oneof step_id {
+    string step_id_str = 1;                // "S3" stays a str
+    int64 step_id_int = 2;                 // 3 stays an int
+  }
+  optional string severity = 3;
+  optional string feedback = 4;
+}
+
+message StepFeedbackList { repeated StepFeedback steps = 1; }
+
+message ValidateRouteResponse {
+  bool is_satisfactory = 1;
+  optional string overall_feedback = 2;
+  optional StepFeedbackList problematic_steps = 3;   // None vs [] kept apart
+}

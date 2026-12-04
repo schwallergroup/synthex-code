@@ -1,0 +1,59 @@
+// Codegen (ReactionJSONRequest/Response) and critic (ReactionValidationRequest/Response).
+syntax = "proto3";
+package synthex;
+
+import "synthex_schema/ops.proto";
+
+message Molecule {
+  string mapped_smiles = 1;        // the stored value
+}
+
+// What codegen and the critic are shown of the product; all Kekulé, drawn by tree_builder.
+message ProductViews {
+  string canonical = 1;            // Kekulé, no maps
+  string mapped = 2;               // Kekulé, maps kept: the string the ops refer to
+  repeated string random = 3;      // up to 5 random SMILES, Kekulé, maps kept
+}
+
+message FailedAttempt {
+  ReactionJSON ops = 1;            // unset if the reply could not be parsed
+  string reactants = 2;            // produced SMILES, mapped; empty if the ops did not apply
+  oneof failure {
+    string exec_error = 3;         // executor message naming the failing op
+    string critique = 4;           // critic's critique (or its reason, if no critique)
+    string other = 5;              // parse error, empty op list, invalid SMILES, API error
+  }
+}
+
+message ReactionJSONRequest {
+  string id = 1;
+  Molecule product = 2;
+  ProductViews views = 3;
+  string strategy = 4;
+  repeated FailedAttempt previous = 5;   // last 3 failures under this strategy, oldest first
+}
+
+message ReactionJSONResponse {
+  string id = 1;
+  Molecule product = 2;
+  string strategy = 3;
+  ReactionJSON ops = 4;            // as the model wrote them; may be empty ("no operations returned")
+  string conditions = 5;           // reaction_conditions stripped; "" when absent
+  optional string failure = 6;     // the reply was unusable: "JSON parse: ..." or "<ErrorType>: ..."; ops unset
+  string analysis = 7;             // the reply's "analysis" text; tree_builder writes it to ops_trace.jsonl
+}
+
+message ReactionValidationRequest {
+  string id = 1;                   // the ReactionJSONRequest id
+  ProductViews views = 2;
+  string reactants = 3;            // produced SMILES, maps stripped
+  string accounting = 4;           // the atom & stereo accounting block, computed by tree_builder (RDKit); "" leaves it out
+  string strategy = 5;
+}
+
+message ReactionValidationResponse {
+  string id = 1;
+  bool accepted = 2;               // verdict YES / NO
+  string reason = 3;
+  string critique = 4;
+}

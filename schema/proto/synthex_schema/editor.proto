@@ -1,0 +1,49 @@
+// Route editor, one turn (EditRouteTurn). The loop and the tools stay in tree_builder.
+syntax = "proto3";
+package synthex;
+
+import "synthex_schema/validator.proto";
+
+message EditRouteStart {
+  string target_smiles = 1;
+  string strategy_prompt = 2;              // steer query; gateway applies `or "(none provided)"`
+  ValidateRouteResponse feedback = 3;
+  string rendered_plan_yaml = 4;           // not yet rstripped
+  int32 iteration = 5;
+  int32 max_edit_iterations = 6;
+}
+
+message ToolResponse {
+  string name = 1;
+  oneof payload {
+    string result = 2;
+    string error = 3;
+  }
+}
+
+message ToolResponses { repeated ToolResponse responses = 1; }
+
+message EditorTurn {
+  oneof turn {
+    bytes model_content = 1;               // the model's turn exactly as returned, serialised
+    bool nudge = 2;                        // gateway inserts the fixed nudge text
+    ToolResponses tool_responses = 3;
+  }
+}
+
+message EditRouteTurnRequest {
+  EditRouteStart start = 1;
+  repeated EditorTurn turns = 2;           // everything after the first user message, in order
+}
+
+message ToolCall {
+  string name = 1;
+  string args_json = 2;                    // json.dumps(dict(call.args)); keeps 2 an int
+}
+
+message EditRouteTurnResponse {
+  optional bytes model_content = 1;
+  string text = 2;
+  string thoughts = 3;
+  repeated ToolCall calls = 4;
+}

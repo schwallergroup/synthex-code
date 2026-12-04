@@ -1,0 +1,20 @@
+# AiZynthFinder as leaf_solver runs it (paths inside the image; /data is the mounted data/ folder).
+expansion:
+  uspto:
+    - /opt/azf/uspto_model.onnx
+    - /opt/azf/uspto_unique_templates.csv.gz
+  ringbreaker:
+    - /opt/azf/uspto_ringbreaker_model.onnx
+    - /opt/azf/uspto_ringbreaker_unique_templates.csv.gz
+filter:
+  uspto: /opt/azf/uspto_filter_model.onnx
+stock:
+  emolecule:
+    type: leaf_solver.stock.HashStock
+    path: /data/stocks/stock.emolecule.u64
+search:
+  algorithm: mcts
+  time_limit: 120
+  iteration_limit: 100
+  max_transforms: 6
+  return_first: true

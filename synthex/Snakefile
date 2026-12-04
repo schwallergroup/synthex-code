@@ -1,0 +1,92 @@
+# synthex pipeline: one rule per stage, {idx} per target; each rule calls `synthex <stage>`.
+# Run with `synthex run run.yml`, which passes --config run=<path to run.yml>.
+#
+# With run.molecules, the targets are not known until generate_strategies has run,
+# so that stage is a checkpoint: every rule that needs the target list asks
+# for it through targets(), which Snakemake re-evaluates once the checkpoint is done.
+import os
+from pathlib import Path
+
+from synthex.run.config import load_run
+from synthex.run.targets import read_targets, single
+
+RUN_FILE = Path(config["run"])
+RUN = load_run(RUN_FILE)
+STAGES = [name for name, _ in RUN.stages]
+OUT = os.path.relpath(RUN.out_dir)  # relative to the working folder, so targets are named as usual
+
+
+def targets():
+    """The run's targets. Only call from an input function: with run.molecules this
+    waits on the checkpoint that writes them."""
+    if RUN.molecules:
+        path = Path(checkpoints.generate_strategies.get().output[0])
+    elif RUN.targets:
+        path = RUN.targets
+    else:
+        return {t.idx: t for t in [single(RUN.target)]}
+    return {t.idx: t for t in read_targets(path)}
+
+
+def final(idx, target):
+    if "summary" in STAGES:
+        return [f"{OUT}/{idx}/summary.csv", f"{OUT}/{idx}/route.best.json", f"{OUT}/{idx}/strategy_tree.edited.json"]
+    if "edit" in STAGES:
+        return [f"{OUT}/{idx}/work/edit_history.json"]
+    if target.strategy:
+        return [f"{OUT}/{idx}/work/plan.iter_0.yaml"]
+    return [f"{OUT}/{idx}/work/search.done"]
+
+
+def everything(wildcards):
+    return [path for idx, target in targets().items() for path in final(idx, target)]
+
+
+rule all:
+    input: everything
+
+
+# A checkpoint, not a plain rule: it makes the targets the rules below run on. Only
+# with run.molecules, so a run given its targets has no rule that could rewrite them.
+if RUN.molecules:
+
+    checkpoint generate_strategies:
+        input: str(RUN.molecules)
+        output: f"{OUT}/targets.csv"
+        shell: f"synthex generate-strategies {RUN_FILE}"
+
+
+rule search:
+    output:
+        done=f"{OUT}/{{idx}}/work/search.done",
+        routes=f"{OUT}/{{idx}}/work/routes.llm_guided.json",
+        tree=f"{OUT}/{{idx}}/strategy_tree.json",
+    shell: f"synthex search {RUN_FILE} {{wildcards.idx}}"
+
+
+def version0_source(wildcards):
+    """D8: a target with a strategy file imports it; every other target hands its search over."""
+    strategy = targets()[wildcards.idx].strategy
+    return [str(strategy)] if strategy else [f"{OUT}/{wildcards.idx}/work/search.done"]
+
+
+rule version0:
+    input: version0_source
+    output: f"{OUT}/{{idx}}/work/plan.iter_0.yaml"
+    params: command=lambda w: "import-strategy" if targets()[w.idx].strategy else "handover"
+    shell: f"synthex {{params.command}} {RUN_FILE} {{wildcards.idx}}"
+
+
+rule edit:
+    input: f"{OUT}/{{idx}}/work/plan.iter_0.yaml"
+    output: f"{OUT}/{{idx}}/work/edit_history.json"
+    shell: f"synthex edit {RUN_FILE} {{wildcards.idx}}"
+
+
+rule summary:
+    input: f"{OUT}/{{idx}}/work/edit_history.json"
+    output:
+        csv=f"{OUT}/{{idx}}/summary.csv",
+        best=f"{OUT}/{{idx}}/route.best.json",
+        tree=f"{OUT}/{{idx}}/strategy_tree.edited.json",
+    shell: f"synthex summary {RUN_FILE} {{wildcards.idx}}"

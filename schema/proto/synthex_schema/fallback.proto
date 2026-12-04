@@ -1,0 +1,15 @@
+// Fallback strategy.
+syntax = "proto3";
+package synthex;
+
+import "synthex_schema/reaction.proto";
+
+message StrategyFallbackRequest {
+  string product_smiles = 1;               // molecule.smiles
+  string reaction_prompt = 2;              // planner's next_forward_reaction for this expansion
+  repeated FailedAttempt failures = 3;     // last 5 of this expansion, oldest first
+}
+
+message StrategyFallbackResponse {
+  string strategy = 1;                     // reply text stripped, or the "API error during ..." string
+}

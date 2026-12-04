@@ -1,0 +1,84 @@
+[
+ {
+  "function_declarations": [
+   {
+    "description": "Return the full current plan YAML (lean form: target + steps[]).",
+    "name": "read_plan"
+   },
+   {
+    "description": "Apply the ops to the frontier molecules and return the rendered YAML \u2014 per-step frontier SMILES plus the bottom route[]. Use it to see which atom-map ids are live at a given step.",
+    "name": "render_plan",
+    "parameters": {
+     "properties": {
+      "up_to": {
+       "description": "Render only up to this step: a 1-based step number (e.g. '3') or a step id (e.g. 'S3'). Omit to render everything.",
+       "type": "STRING"
+      },
+      "strip_maps": {
+       "description": "If true, strip atom maps from frontier SMILES.",
+       "type": "BOOLEAN"
+      }
+     },
+     "type": "OBJECT"
+    }
+   },
+   {
+    "description": "Return the trajectory of prior edit iterations: what the validator flagged each pass (step ids + severity) and the edit_log you submitted, plus which earlier plan snapshots are available to revert to. Empty on the first iteration.",
+    "name": "read_edit_history"
+   },
+   {
+    "description": "Discard the current working plan and reset it to an earlier iteration's snapshot (0 = the original input plan). Use when the edit history shows later iterations made the route worse. Re-renders the reverted plan.",
+    "name": "revert_to",
+    "parameters": {
+     "properties": {
+      "iteration": {
+       "description": "Iteration index of the snapshot to revert to (0 = the original input plan).",
+       "type": "INTEGER"
+      }
+     },
+     "required": [
+      "iteration"
+     ],
+     "type": "OBJECT"
+    }
+   },
+   {
+    "description": "Exact-string-match replacement in the plan YAML. old_string must occur exactly once. On success the re-rendered plan is returned; if the edit corrupts the YAML or yields a plan that no longer renders, an ERROR is returned and nothing changes.",
+    "name": "edit_plan",
+    "parameters": {
+     "properties": {
+      "old_string": {
+       "description": "Exact text to replace; must occur exactly once. Include surrounding context to make it unique.",
+       "type": "STRING"
+      },
+      "new_string": {
+       "description": "Replacement text.",
+       "type": "STRING"
+      }
+     },
+     "required": [
+      "old_string",
+      "new_string"
+     ],
+     "type": "OBJECT"
+    }
+   },
+   {
+    "description": "Finish this editing pass and hand control back to the orchestrator for re-validation. Call only after your edits have applied cleanly.",
+    "name": "submit",
+    "parameters": {
+     "properties": {
+      "edit_log": {
+       "description": "Concise free-text summary of the chemistry changes made this pass.",
+       "type": "STRING"
+      }
+     },
+     "required": [
+      "edit_log"
+     ],
+     "type": "OBJECT"
+    }
+   }
+  ]
+ }
+]
