@@ -3,7 +3,7 @@
 #   scripts/compose_run.sh runs/demo/run.yml      # does all of the below
 #
 # By hand:
-#   source secrets/gemini.sh                 # and any other keys the config's backends need
+#   export GEMINI_API_KEY=...                # and any other keys the config's backends need
 #   export CONFIG=runs/demo/config.yml HOST_UID=$(id -u) HOST_GID=$(id -g)
 #   docker compose run --rm tree-builder run runs/demo/run.yml
 #   docker compose down                      # stops the gateway afterwards

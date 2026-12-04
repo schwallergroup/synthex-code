@@ -99,7 +99,7 @@ original does; that costs one more model call per expansion.
 ## Run it
 
 ```bash
-# keys: secrets/api_keys.sh with export GEMINI_API_KEY=... (and any others)
+# keys: export GEMINI_API_KEY=... (and any others the config's backends need)
 scripts/fetch_synthatlas.sh          # optional, private: PDF reports
 scripts/compose_run.sh runs/demo/run.yml
 docker compose down                  # stop the gateway

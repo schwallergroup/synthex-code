@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Run a pipeline in containers, as compose.yaml describes, with nothing to export first.
+# Run a pipeline in containers, as compose.yaml describes.
 #
 #   scripts/compose_run.sh runs/demo/run.yml [snakemake args ...]
 #
-# Takes the config file from the run.yml, runs as you, sources any keys in
-# secrets/*.sh, and logs to /data/$USER/synthex_llm_logs when that exists (else
-# ./logs). The run.yml must lie inside the repo (mounted at /work).
+# Takes the config file from the run.yml and runs as you. Export the API keys the
+# config's backends need before calling this (GEMINI_API_KEY and friends). Logs go
+# to /data/$USER/synthex_llm_logs when that exists, else ./logs; set SYNTHEX_LOG_HOST
+# to choose. The run.yml must lie inside the repo (mounted at /work).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 run=$(realpath --relative-to=. "$1"); shift
 
-for keys in secrets/*.sh; do [ -f "$keys" ] && source "$keys"; done
 export HOST_UID=$(id -u) HOST_GID=$(id -g)
 
 # Everything in and out of a model goes here, off the repo volume when there is room for it.
